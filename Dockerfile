@@ -19,4 +19,4 @@ COPY . /app/
 
 # Define the command to run the application (using Gunicorn)
 # Replace 'Guessing_Game.wsgi' with your actual project's WSGI path if different.
-CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8000", "Guessing_Game.wsgi"]
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
