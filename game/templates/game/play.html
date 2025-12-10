@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Number!</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Base Dark Theme Styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0b1a2e; /* Very dark background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #e0e7f1; /* Light text color */
+        }
+
+        /* The main modal container style (Matches Image Background/Border) */
+        .game-modal {
+            background-color: #1a2c40;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 380px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header i {
+            margin-right: 10px;
+            font-size: 1.5em;
+            color: #3498db; /* Blue icon color */
+        }
+
+        .session-id {
+            font-size: 0.8em;
+            color: #9cb3c7;
+            margin-top: 5px;
+        }
+
+        .game-message {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        /* The Green 'CORRECT!' Box Style (Matches Image) */
+        .feedback-success {
+            background-color: #38c172; /* Bright green */
+            color: #0d3d1e; /* Dark text for contrast */
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(56, 193, 114, 0.5); /* Glowing effect */
+            text-align: left;
+        }
+
+        .feedback-success i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* The Main 'Play Again' Button Style (Matches Image) */
+        .play-button {
+            background-color: #38c172;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            text-decoration: none;
+            display: block;
+        }
+
+        .play-button:hover {
+            background-color: #2b9e59;
+        }
+
+        /* Styles for the active game form (if not won) */
+        .guess-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .guess-form input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #495057;
+            border-radius: 6px;
+            background-color: #0b1a2e;
+            color: white;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .guess-form button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-modal">
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> Guess the Number!</h1>
+            <div class="session-id">Session ID: {{ session.id }}</div>
+        </div>
+
+        <div class="game-message">
+            <p>I'm thinking of a number between 1 to 100.</p>
+        </div>
+
+        {% if session.is_won %}
+            <div class="feedback-success">
+                <i class="fas fa-star"></i>
+                <span>{{ message|safe }}</span>
+            </div>
+
+            <a href="{% url 'start_game' %}" class="play-button">Play Again</a>
+
+        {% else %}
+            <div class="game-message" style="margin-bottom: 20px;">
+                <p>Attempt #{{ session.attempts|add:1 }}</p>
+            </div>
+
+            {% if message %}
+                <div style="color: #f39c12; margin-bottom: 20px; font-weight: bold;">
+                    {{ message|safe }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'play_game' session_id=session.id %}" class="guess-form">
+                {% csrf_token %}
+                <input type="number"
+                       name="guess"
+                       min="1"
+                       max="100"
+                       required
+                       autofocus
+                       placeholder="Enter guess"
+                >
+                <button type="submit">
+                    Guess
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
